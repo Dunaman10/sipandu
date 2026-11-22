@@ -32,7 +32,7 @@
 <!-- Breadcrumb End -->
 
 <!-- TailAdmin Data Table Card Start -->
-<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
+<div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
     <!-- Card Header with Integrated Search, Filter & Action Button -->
     <div class="flex flex-col gap-4 border-b border-gray-100 px-5 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:justify-between dark:border-gray-800">
         <div class="flex items-center gap-3">
@@ -175,11 +175,29 @@
                         @endif
                     </td>
                     <td class="px-5 py-4 sm:px-6 text-right">
-                        <div class="relative inline-block text-left" x-data="{ open: false }">
+                        <div
+                            class="inline-block text-left"
+                            x-data="{
+                                open: false,
+                                menuStyle: '',
+                                toggle(e) {
+                                    if (this.open) { this.open = false; return; }
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    const menuHeight = 110;
+                                    const right = window.innerWidth - rect.right;
+                                    const top = (rect.bottom + menuHeight > window.innerHeight && rect.top > menuHeight)
+                                        ? (rect.top - menuHeight - 6)
+                                        : (rect.bottom + 6);
+                                    this.menuStyle = `top: ${top}px; right: ${right}px;`;
+                                    this.open = true;
+                                }
+                            }"
+                            @click.outside="open = false"
+                            @scroll.window="open = false"
+                        >
                             <button
                                 type="button"
-                                @click="open = !open"
-                                @click.outside="open = false"
+                                @click="toggle($event)"
                                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/5 dark:hover:text-gray-200 transition cursor-pointer"
                             >
                                 <svg class="h-5 w-5 fill-current" viewBox="0 0 20 20">
@@ -189,11 +207,10 @@
 
                             <div
                                 x-show="open"
-                                x-transition:enter="transition ease-out duration-100"
-                                x-transition:enter-start="opacity-0 scale-95"
-                                x-transition:enter-end="opacity-100 scale-100"
+                                x-transition
+                                :style="menuStyle"
                                 x-cloak
-                                class="absolute right-0 z-30 mt-1 w-44 origin-top-right rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900"
+                                class="fixed z-99999 w-44 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900"
                             >
                                 <a
                                     href="{{ route('pengguna.edit', $user->id) }}"

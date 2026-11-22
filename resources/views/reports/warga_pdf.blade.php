@@ -96,6 +96,7 @@
                 <th>Nama Lengkap</th>
                 <th>NIK</th>
                 <th>No. KK</th>
+                <th>Hubungan KK</th>
                 <th class="text-center">L/P</th>
                 <th>Agama</th>
                 <th class="text-center">Usia</th>
@@ -113,6 +114,7 @@
                 <td><strong>{{ $w->nama_lengkap }}</strong></td>
                 <td>{{ $w->nik }}</td>
                 <td>{{ $w->no_kk }}</td>
+                <td>{{ $w->status_keluarga_label }}</td>
                 <td class="text-center">{{ $w->jenis_kelamin }}</td>
                 <td>{{ $w->agama ?? 'Islam' }}</td>
                 <td class="text-center">{{ $w->usia }} th</td>

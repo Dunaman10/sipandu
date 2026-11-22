@@ -16,9 +16,10 @@ class ClusteringController extends Controller
     {
         $sessions = ClusteringSession::with(['user', 'results'])->latest('id')->paginate(10);
         $totalWarga = Warga::count();
+        $totalKk = Warga::distinct('no_kk')->count('no_kk');
         $latestSession = ClusteringSession::with(['results.warga', 'iterations'])->latest('id')->first();
 
-        return view('clustering.index', compact('sessions', 'totalWarga', 'latestSession'));
+        return view('clustering.index', compact('sessions', 'totalWarga', 'totalKk', 'latestSession'));
     }
 
     public function run(Request $request, KMeansService $kMeansService)
@@ -27,7 +28,7 @@ class ClusteringController extends Controller
             $session = $kMeansService->run(auth()->user(), 3);
 
             return redirect()->route('clustering.show', $session->id)
-                ->with('success', "Algoritma K-Means berhasil dijalankan! Menghasilkan {$session->jumlah_cluster} cluster dalam {$session->total_iterasi} iterasi.");
+                ->with('success', "Algoritma K-Means per Kartu Keluarga (KK) berhasil dijalankan! Menghasilkan {$session->jumlah_cluster} cluster dari {$session->total_data_warga} Kepala Keluarga dalam {$session->total_iterasi} iterasi.");
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Gagal menjalankan K-Means: ' . $e->getMessage());
         }
@@ -70,12 +71,13 @@ class ClusteringController extends Controller
 
         $headers = [
             'No',
-            'Nama Lengkap',
-            'NIK',
+            'No. Kartu Keluarga (KK)',
+            'Nama Kepala Keluarga',
+            'NIK Kepala Keluarga',
             'Alamat Blok',
-            'Usia (Tahun)',
-            'Penghasilan (Rp)',
-            'Skor Ekonomi',
+            'Usia Kepala Keluarga (Tahun)',
+            'Penghasilan Kepala Keluarga (Rp)',
+            'Skor Ekonomi KK',
             'Jarak C1 (Utama)',
             'Jarak C2 (Sedang)',
             'Jarak C3 (Mandiri)',
@@ -94,6 +96,7 @@ class ClusteringController extends Controller
 
             $rows[] = [
                 $index + 1,
+                (string) $res->warga->no_kk,
                 $res->warga->nama_lengkap,
                 (string) $res->warga->nik,
                 $res->warga->alamat_blok,

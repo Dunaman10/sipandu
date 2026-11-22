@@ -93,21 +93,21 @@
     </div>
 
     <div class="summary-box">
-        <strong>Ringkasan Hasil Algoritma:</strong><br>
-        Total Warga Terklasterisasi: <strong>{{ $session->total_data_warga }} Jiwa</strong> &bull;
+        <strong>Ringkasan Hasil Algoritma (Berbasis Kartu Keluarga / Kepala Keluarga):</strong><br>
+        Total Kartu Keluarga Terklasterisasi: <strong>{{ $session->total_data_warga }} KK</strong> &bull;
         Jumlah Klaster: <strong>K=3</strong> &bull;
         Total Iterasi Konvergen: <strong>{{ $session->total_iterasi }} Langkah</strong><br>
-        &bull; <strong>Cluster 1 (Prioritas Bantuan Utama):</strong> {{ $cluster1Count }} Warga (Penerima PKH, BLT, Sembako)<br>
-        &bull; <strong>Cluster 2 (Prioritas Bantuan Pendukung):</strong> {{ $cluster2Count }} Warga (Subsidi Pasar Murah & Padat Karya RT)<br>
-        &bull; <strong>Cluster 3 (Mandiri / Mampu):</strong> {{ $cluster3Count }} Warga (Warga Mandiri & Calon Donatur)
+        &bull; <strong>Cluster 1 (Prioritas Bantuan Utama):</strong> {{ $cluster1Count }} KK (Penerima PKH, BLT, Sembako)<br>
+        &bull; <strong>Cluster 2 (Prioritas Bantuan Pendukung):</strong> {{ $cluster2Count }} KK (Subsidi Pasar Murah & Padat Karya RT)<br>
+        &bull; <strong>Cluster 3 (Mandiri / Mampu):</strong> {{ $cluster3Count }} KK (Keluarga Mandiri & Calon Donatur)
     </div>
 
     <table>
         <thead>
             <tr>
                 <th class="text-center" style="width: 20px;">No</th>
-                <th>Nama Warga</th>
-                <th>NIK</th>
+                <th>No. KK</th>
+                <th>Kepala Keluarga</th>
                 <th>Alamat Blok</th>
                 <th class="text-center">Jarak C1</th>
                 <th class="text-center">Jarak C2</th>
@@ -120,8 +120,8 @@
             @foreach($session->results as $res)
             <tr>
                 <td class="text-center">{{ $loop->iteration }}</td>
+                <td>{{ $res->warga->no_kk }}</td>
                 <td><strong>{{ $res->warga->nama_lengkap }}</strong></td>
-                <td>{{ $res->warga->nik }}</td>
                 <td>{{ $res->warga->alamat_blok }}</td>
                 <td class="text-center">{{ $res->jarak_c1 }}</td>
                 <td class="text-center">{{ $res->jarak_c2 }}</td>

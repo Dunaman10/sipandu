@@ -13,7 +13,7 @@
             </span>
         </div>
         <p class="mt-0.5 text-theme-xs text-gray-500 dark:text-gray-400">
-            Diproses pada {{ $session->tanggal_proses->isoFormat('D MMMM Y, HH:mm') }} WIB &bull; Total: <strong class="font-medium text-gray-700 dark:text-gray-200">{{ $session->total_data_warga }}</strong> warga &bull; <strong class="font-medium text-gray-700 dark:text-gray-200">{{ $session->total_iterasi }}</strong> Iterasi
+            Diproses pada {{ $session->tanggal_proses->isoFormat('D MMMM Y, HH:mm') }} WIB &bull; Total: <strong class="font-medium text-gray-700 dark:text-gray-200">{{ $session->total_data_warga }}</strong> Kartu Keluarga (Kepala Keluarga) &bull; <strong class="font-medium text-gray-700 dark:text-gray-200">{{ $session->total_iterasi }}</strong> Iterasi
         </p>
     </div>
     <nav>
@@ -48,10 +48,10 @@
                 <span class="bg-error-50 text-theme-xs text-error-600 dark:bg-error-500/15 dark:text-error-500 rounded-full px-2.5 py-0.5 font-medium">
                     Cluster 1 &bull; Prioritas Utama
                 </span>
-                <span class="text-title-xs font-bold text-error-600 dark:text-error-400">{{ $cluster1Count }} Warga</span>
+                <span class="text-title-xs font-bold text-error-600 dark:text-error-400">{{ $cluster1Count }} KK</span>
             </div>
             <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">Prioritas Bantuan Sosial Utama</p>
-            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Warga prasejahtera / ekonomi rendah. Layak menerima PKH, BLT RT, dan bantuan sembako.</p>
+            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Keluarga prasejahtera / penghasilan Kepala Keluarga rendah. Layak menerima PKH, BLT RT, dan bantuan sembako.</p>
         </div>
 
         <div class="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/3">
@@ -59,10 +59,10 @@
                 <span class="bg-warning-50 text-theme-xs text-warning-600 dark:bg-warning-500/15 dark:text-orange-400 rounded-full px-2.5 py-0.5 font-medium">
                     Cluster 2 &bull; Prioritas Sedang
                 </span>
-                <span class="text-title-xs font-bold text-warning-600 dark:text-orange-400">{{ $cluster2Count }} Warga</span>
+                <span class="text-title-xs font-bold text-warning-600 dark:text-orange-400">{{ $cluster2Count }} KK</span>
             </div>
             <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">Prioritas Bantuan Sosial Pendukung</p>
-            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Warga ekonomi menengah-bawah. Diprioritaskan untuk subsidi pangan murah &amp; program padat karya RT.</p>
+            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Keluarga ekonomi menengah-bawah. Diprioritaskan untuk subsidi pangan murah &amp; program padat karya RT.</p>
         </div>
 
         <div class="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/3">
@@ -70,10 +70,10 @@
                 <span class="bg-success-50 text-theme-xs text-success-600 dark:bg-success-500/15 dark:text-success-500 rounded-full px-2.5 py-0.5 font-medium">
                     Cluster 3 &bull; Mandiri
                 </span>
-                <span class="text-title-xs font-bold text-success-600 dark:text-success-400">{{ $cluster3Count }} Warga</span>
+                <span class="text-title-xs font-bold text-success-600 dark:text-success-400">{{ $cluster3Count }} KK</span>
             </div>
             <p class="mt-3 text-sm font-semibold text-gray-800 dark:text-white/90">Keluarga Mandiri / Mampu</p>
-            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Warga dengan ekonomi mapan. Direkomendasikan sebagai motor gotong royong dan calon donatur RT.</p>
+            <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">Keluarga dengan penghasilan Kepala Keluarga mapan. Direkomendasikan sebagai motor gotong royong dan calon donatur RT.</p>
         </div>
     </div>
 
@@ -246,7 +246,7 @@
                 <thead>
                     <tr class="border-b border-gray-100 dark:border-gray-800">
                         <th class="px-5 py-3 text-left sm:px-6">
-                            <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Nama Lengkap &amp; NIK</p>
+                            <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Kepala Keluarga &amp; No. KK</p>
                         </th>
                         <th class="px-5 py-3 text-left sm:px-6">
                             <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Alamat Blok</p>
@@ -277,7 +277,7 @@
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
                     @foreach($session->results as $res)
                     <tr
-                        x-show="(clusterFilter === '' || clusterFilter === '{{ $res->cluster_terpilih }}') && (searchQuery === '' || '{{ strtolower($res->warga->nama_lengkap . ' ' . $res->warga->nik . ' ' . $res->warga->alamat_blok) }}'.includes(searchQuery.toLowerCase()))"
+                        x-show="(clusterFilter === '' || clusterFilter === '{{ $res->cluster_terpilih }}') && (searchQuery === '' || '{{ strtolower($res->warga->nama_lengkap . ' ' . $res->warga->no_kk . ' ' . $res->warga->nik . ' ' . $res->warga->alamat_blok) }}'.includes(searchQuery.toLowerCase()))"
                         class="transition hover:bg-gray-50/60 dark:hover:bg-white/[0.02]"
                     >
                         <td class="px-5 py-4 whitespace-nowrap sm:px-6">
@@ -290,7 +290,7 @@
                                         {{ $res->warga->nama_lengkap }}
                                     </a>
                                     <span class="text-theme-xs block text-gray-500 dark:text-gray-400">
-                                        {{ $res->warga->nik }}
+                                        No. KK: {{ $res->warga->no_kk }}
                                     </span>
                                 </div>
                             </div>

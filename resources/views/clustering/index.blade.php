@@ -40,7 +40,7 @@
                         Landasan Teori Algoritma &amp; Variabel Klasterisasi
                     </h3>
                     <p class="text-theme-xs text-gray-500 dark:text-gray-400">
-                        Perhitungan jarak Euclidean Distance terhadap {{ $totalWarga }} data warga terdaftar
+                        Perhitungan jarak Euclidean Distance terhadap {{ $totalKk }} Kartu Keluarga (Patokan Kepala Keluarga dari {{ $totalWarga }} warga)
                     </p>
                 </div>
             </div>
@@ -61,7 +61,7 @@
 
         <div class="p-5 sm:p-6 space-y-4">
             <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                Algoritma K-Means mengelompokkan data warga ke dalam <strong>3 Klaster Kebijakan (K=3)</strong> dengan menghitung jarak terdekat ke titik pusat (centroid) menggunakan rumus <em>Euclidean Distance</em>:
+                Algoritma K-Means mengelompokkan data <strong>Kartu Keluarga (KK)</strong> ke dalam <strong>3 Klaster Kebijakan (K=3)</strong> dengan menjadikan <strong>penghasilan (skor ekonomi) &amp; usia Kepala Keluarga</strong> sebagai patokan utama menggunakan rumus <em>Euclidean Distance</em>:
             </p>
             <div class="rounded-xl border border-gray-200 bg-gray-50 p-3.5 font-mono text-sm text-center text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">
                 d(x, c) = &radic; [ (x<sub>usia</sub> - c<sub>usia</sub>)&sup2; + (x<sub>ekonomi</sub> - c<sub>ekonomi</sub>)&sup2; ]
@@ -96,7 +96,7 @@
     </div>
 
     <!-- History of Clustering Sessions Table Card (Matching Template) -->
-    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
+    <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
         <div class="flex flex-col gap-2 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5 dark:border-gray-800">
             <div>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -108,7 +108,7 @@
             </div>
         </div>
 
-        <div class="custom-scrollbar max-w-full overflow-x-auto">
+        <div class="custom-scrollbar max-w-full overflow-x-auto overflow-y-visible">
             <table class="min-w-full">
                 <thead>
                     <tr class="border-b border-gray-100 dark:border-gray-800">
@@ -160,7 +160,7 @@
                         </td>
                         <td class="px-5 py-4 whitespace-nowrap sm:px-6">
                             <p class="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                                {{ $session->total_data_warga }} Warga
+                                {{ $session->total_data_warga }} KK
                             </p>
                         </td>
                         <td class="px-5 py-4 whitespace-nowrap sm:px-6">
@@ -179,11 +179,30 @@
                             </p>
                         </td>
                         <td class="px-5 py-4 whitespace-nowrap text-right sm:px-6">
-                            <div class="relative inline-block text-left" x-data="{ open: false }" @click.outside="open = false">
+                            <div
+                                class="inline-block text-left"
+                                x-data="{
+                                    open: false,
+                                    menuStyle: '',
+                                    toggle(e) {
+                                        if (this.open) { this.open = false; return; }
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        const menuHeight = 190;
+                                        const right = window.innerWidth - rect.right;
+                                        const top = (rect.bottom + menuHeight > window.innerHeight && rect.top > menuHeight)
+                                            ? (rect.top - menuHeight - 6)
+                                            : (rect.bottom + 6);
+                                        this.menuStyle = `top: ${top}px; right: ${right}px;`;
+                                        this.open = true;
+                                    }
+                                }"
+                                @click.outside="open = false"
+                                @scroll.window="open = false"
+                            >
                                 <button
                                     type="button"
-                                    @click="open = !open"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white"
+                                    @click="toggle($event)"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white cursor-pointer"
                                 >
                                     <svg class="fill-current" width="20" height="20" viewBox="0 0 24 24">
                                         <path fill-rule="evenodd" clip-rule="evenodd" d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 11.995V12.005C19.749 12.9715 18.9655 13.755 17.999 13.755C17.0325 13.755 16.249 12.9715 16.249 12.005V11.995C16.249 11.0285 17.0325 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"/>
@@ -193,7 +212,8 @@
                                 <div
                                     x-show="open"
                                     x-transition
-                                    class="shadow-theme-lg dark:bg-gray-dark absolute right-0 z-40 mt-1 w-44 space-y-1 rounded-xl border border-gray-200 bg-white p-1.5 dark:border-gray-800"
+                                    :style="menuStyle"
+                                    class="shadow-theme-lg dark:bg-gray-dark fixed z-99999 w-48 space-y-1 rounded-xl border border-gray-200 bg-white p-1.5 dark:border-gray-800"
                                     x-cloak
                                 >
                                     <a

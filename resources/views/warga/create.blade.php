@@ -56,7 +56,7 @@
     </div>
     @endif
 
-    <form method="POST" action="{{ route('warga.store') }}" class="space-y-6">
+    <form method="POST" action="{{ route('warga.store') }}" class="space-y-6" x-data="{ statusKeluarga: '{{ old('status_dalam_keluarga', 'kepala_keluarga') }}' }">
         @csrf
 
         <!-- Card 1: Identitas Kependudukan -->
@@ -108,7 +108,7 @@
                     />
                 </div>
 
-                <div class="sm:col-span-2">
+                <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Nama Lengkap Sesuai KTP <span class="text-error-500">*</span>
                     </label>
@@ -120,6 +120,30 @@
                         placeholder="Masukkan nama lengkap warga"
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                     />
+                </div>
+
+                <div>
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Status Hubungan Dalam Keluarga <span class="text-error-500">*</span>
+                    </label>
+                    <div class="relative z-20 bg-transparent">
+                        <select
+                            name="status_dalam_keluarga"
+                            x-model="statusKeluarga"
+                            required
+                            class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+                        >
+                            <option value="kepala_keluarga" {{ old('status_dalam_keluarga', 'kepala_keluarga') == 'kepala_keluarga' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Kepala Keluarga (Patokan Clustering KK)</option>
+                            <option value="istri" {{ old('status_dalam_keluarga') == 'istri' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Istri</option>
+                            <option value="anak" {{ old('status_dalam_keluarga') == 'anak' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Anak</option>
+                            <option value="lainnya" {{ old('status_dalam_keluarga') == 'lainnya' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Anggota Keluarga Lainnya</option>
+                        </select>
+                        <span class="pointer-events-none absolute top-1/2 right-4 z-30 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                            <svg class="stroke-current" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4.79175 7.396L10.0001 12.6043L15.2084 7.396" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </div>
                 </div>
 
                 <div>
@@ -212,28 +236,7 @@
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                     />
                 </div>
-            </div>
-        </div>
 
-        <!-- Card 2: Indikator Sosial Ekonomi (K-Means Clustering) -->
-        <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
-            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6 sm:py-5 dark:border-gray-800">
-                <div class="flex items-center gap-3">
-                    <span class="bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500 flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold">
-                        2
-                    </span>
-                    <div>
-                        <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
-                            Indikator Sosial Ekonomi (K-Means Clustering)
-                        </h3>
-                        <p class="text-theme-xs text-gray-500 dark:text-gray-400">
-                            Digunakan secara otomatis untuk perhitungan skor prioritas bantuan sosial
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Status KTP <span class="text-error-500">*</span>
@@ -255,15 +258,52 @@
                     </div>
                 </div>
 
+                <div class="sm:col-span-2">
+                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                        Keterangan / Hubungan dengan Kepala Keluarga (Opsional)
+                    </label>
+                    <textarea
+                        name="keterangan"
+                        rows="2"
+                        placeholder="Contoh: Anak pertama dari Bapak Oki Setiadi (Jika dikosongkan akan terisi otomatis sesuai No. KK)..."
+                        class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                    >{{ old('keterangan') }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Indikator Sosial Ekonomi (K-Means Clustering) - Hanya tampil jika Kepala Keluarga -->
+        <div
+            x-show="statusKeluarga === 'kepala_keluarga'"
+            x-transition
+            class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
+        >
+            <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6 sm:py-5 dark:border-gray-800">
+                <div class="flex items-center gap-3">
+                    <span class="bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500 flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold">
+                        2
+                    </span>
+                    <div>
+                        <h3 class="text-base font-medium text-gray-800 dark:text-white/90">
+                            Indikator Sosial Ekonomi Kepala Keluarga (K-Means Clustering)
+                        </h3>
+                        <p class="text-theme-xs text-gray-500 dark:text-gray-400">
+                            Digunakan secara otomatis sebagai patokan perhitungan skor prioritas bantuan sosial Kartu Keluarga
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 sm:p-6">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Pekerjaan Utama <span class="text-error-500">*</span>
+                        Pekerjaan Utama Kepala Keluarga <span class="text-error-500">*</span>
                     </label>
                     <input
                         type="text"
                         name="pekerjaan"
                         value="{{ old('pekerjaan') }}"
-                        required
+                        :required="statusKeluarga === 'kepala_keluarga'"
                         placeholder="Contoh: Buruh, Pedagang, Karyawan Swasta"
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                     />
@@ -271,7 +311,7 @@
 
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Penghasilan Bulanan (Rp) <span class="text-error-500">*</span>
+                        Penghasilan Bulanan Kepala Keluarga (Rp) <span class="text-error-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 border-r border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-500 dark:border-gray-800 dark:text-gray-400">
@@ -283,21 +323,24 @@
                             value="{{ old('penghasilan_bulanan', 0) }}"
                             min="0"
                             step="100000"
-                            required
+                            :required="statusKeluarga === 'kepala_keluarga'"
                             placeholder="Contoh: 2500000"
                             class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-4 pl-14 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                         />
                     </div>
+                    <p class="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+                        *Patokan skor ekonomi K-Means hanya diambil dari penghasilan <strong>Kepala Keluarga</strong>.
+                    </p>
                 </div>
 
-                <div>
+                <div class="sm:col-span-2">
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                         Status Kepemilikan Rumah <span class="text-error-500">*</span>
                     </label>
                     <div class="relative z-20 bg-transparent">
                         <select
                             name="status_kepemilikan_rumah"
-                            required
+                            :required="statusKeluarga === 'kepala_keluarga'"
                             class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
                         >
                             <option value="milik_sendiri" {{ old('status_kepemilikan_rumah') == 'milik_sendiri' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Milik Sendiri</option>
@@ -311,35 +354,23 @@
                         </span>
                     </div>
                 </div>
-
-                <div class="sm:col-span-2">
-                    <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                        Keterangan Khusus (Opsional)
-                    </label>
-                    <textarea
-                        name="keterangan"
-                        rows="3"
-                        placeholder="Catatan mengenai kondisi khusus atau riwayat bantuan sosial warga..."
-                        class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
-                    >{{ old('keterangan') }}</textarea>
-                </div>
             </div>
+        </div>
 
-            <!-- Form Actions Footer -->
-            <div class="flex items-center justify-end gap-3 border-t border-gray-100 px-5 py-4 sm:px-6 dark:border-gray-800">
-                <a
-                    href="{{ route('warga.index') }}"
-                    class="shadow-theme-xs inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3"
-                >
-                    Batal
-                </a>
-                <button
-                    type="submit"
-                    class="bg-brand-500 shadow-theme-xs hover:bg-brand-600 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white transition"
-                >
-                    Simpan Data Warga
-                </button>
-            </div>
+        <!-- Form Actions Footer -->
+        <div class="flex items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 sm:px-6 dark:border-gray-800 dark:bg-white/3">
+            <a
+                href="{{ route('warga.index') }}"
+                class="shadow-theme-xs inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3"
+            >
+                Batal
+            </a>
+            <button
+                type="submit"
+                class="bg-brand-500 shadow-theme-xs hover:bg-brand-600 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium text-white transition"
+            >
+                Simpan Data Warga
+            </button>
         </div>
     </form>
 </div>

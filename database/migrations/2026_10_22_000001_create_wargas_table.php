@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nik', 16)->unique();
             $table->string('no_kk', 16);
+            $table->enum('status_dalam_keluarga', ['kepala_keluarga', 'istri', 'anak', 'lainnya'])->default('kepala_keluarga');
             $table->string('nama_lengkap', 150);
             $table->enum('jenis_kelamin', ['L', 'P']);
             $table->enum('agama', ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'])->default('Islam');

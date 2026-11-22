@@ -18,18 +18,25 @@ class KMeansService
     public function run(User $user, int $k = 3): ClusteringSession
     {
         $this->k = $k;
-        $wargas = Warga::all();
+
+        // Ambil 1 data per Kartu Keluarga (prioritaskan status 'kepala_keluarga')
+        $allWargas = Warga::orderByRaw("CASE WHEN status_dalam_keluarga = 'kepala_keluarga' THEN 0 ELSE 1 END")
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $wargas = $allWargas->unique('no_kk')->values();
 
         if ($wargas->count() < $this->k) {
-            throw new \Exception("Jumlah data warga minimal harus sebanyak {$this->k} untuk clustering.");
+            throw new \Exception("Jumlah Kartu Keluarga (Kepala Keluarga) minimal harus sebanyak {$this->k} untuk clustering.");
         }
 
-        // 1. Prepare data points
+        // 1. Prepare data points (Patokan: Gaji / Skor Ekonomi & Usia Kepala Keluarga per No. KK)
         // Atribut: [usia, skor_ekonomi]
         $dataPoints = [];
         foreach ($wargas as $warga) {
             $dataPoints[] = [
                 'warga_id' => $warga->id,
+                'no_kk' => $warga->no_kk,
                 'nama' => $warga->nama_lengkap,
                 'nik' => $warga->nik,
                 'vector' => [
@@ -71,6 +78,7 @@ class KMeansService
 
                 $matrixJarak[] = [
                     'warga_id' => $point['warga_id'],
+                    'no_kk' => $point['no_kk'],
                     'nama' => $point['nama'],
                     'jarak_c1' => $distances[0] ?? 0,
                     'jarak_c2' => $distances[1] ?? 0,

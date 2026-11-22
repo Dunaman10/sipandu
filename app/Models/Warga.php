@@ -15,6 +15,7 @@ class Warga extends Model
     protected $fillable = [
         'nik',
         'no_kk',
+        'status_dalam_keluarga',
         'nama_lengkap',
         'jenis_kelamin',
         'agama',
@@ -40,6 +41,45 @@ class Warga extends Model
             'penghasilan_bulanan' => 'decimal:2',
             'skor_ekonomi' => 'integer',
         ];
+    }
+
+    public function scopeKepalaKeluarga($query)
+    {
+        return $query->where('status_dalam_keluarga', 'kepala_keluarga');
+    }
+
+    public function kepalaKeluarga(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'no_kk', 'no_kk')
+            ->where('status_dalam_keluarga', 'kepala_keluarga');
+    }
+
+    public function anggotaKeluarga(): HasMany
+    {
+        return $this->hasMany(self::class, 'no_kk', 'no_kk');
+    }
+
+    public function getStatusKeluargaLabelAttribute(): string
+    {
+        return match ($this->status_dalam_keluarga) {
+            'kepala_keluarga' => 'Kepala Keluarga',
+            'istri' => 'Istri',
+            'anak' => 'Anak',
+            default => 'Anggota Lainnya',
+        };
+    }
+
+    public function getEffectiveClusteringResultAttribute(): ?ClusteringResult
+    {
+        if ($this->latestClusteringResult) {
+            return $this->latestClusteringResult;
+        }
+
+        $kkHead = self::where('no_kk', $this->no_kk)
+            ->where('status_dalam_keluarga', 'kepala_keluarga')
+            ->first();
+
+        return $kkHead?->latestClusteringResult;
     }
 
     public function createdBy(): BelongsTo

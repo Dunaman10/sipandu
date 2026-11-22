@@ -269,7 +269,7 @@
                         </span>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Penerima bansos sembako rutin &amp; BLT RT</p>
                     </div>
-                    <span class="text-title-xs font-bold text-rose-600 dark:text-rose-400">{{ $clusterCounts['cluster_1'] }} <span class="text-xs font-medium">Warga</span></span>
+                    <span class="text-title-xs font-bold text-rose-600 dark:text-rose-400">{{ $clusterCounts['cluster_1'] }} <span class="text-xs font-medium">KK</span></span>
                 </div>
 
                 <!-- Cluster 2: Prioritas Sedang -->
@@ -281,7 +281,7 @@
                         </span>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Subsidi pasar pangan murah RT</p>
                     </div>
-                    <span class="text-title-xs font-bold text-amber-600 dark:text-amber-400">{{ $clusterCounts['cluster_2'] }} <span class="text-xs font-medium">Warga</span></span>
+                    <span class="text-title-xs font-bold text-amber-600 dark:text-amber-400">{{ $clusterCounts['cluster_2'] }} <span class="text-xs font-medium">KK</span></span>
                 </div>
 
                 <!-- Cluster 3: Mandiri / Mampu -->
@@ -293,7 +293,7 @@
                         </span>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">Keluarga mandiri &amp; calon donatur sosial</p>
                     </div>
-                    <span class="text-title-xs font-bold text-emerald-600 dark:text-emerald-400">{{ $clusterCounts['cluster_3'] }} <span class="text-xs font-medium">Warga</span></span>
+                    <span class="text-title-xs font-bold text-emerald-600 dark:text-emerald-400">{{ $clusterCounts['cluster_3'] }} <span class="text-xs font-medium">KK</span></span>
                 </div>
             </div>
         </div>
@@ -352,7 +352,7 @@
 
     <!-- Modul 3: Tabel Data Warga Terbaru (PRD Modul 3 & TailAdmin Data Table Style) -->
     <div class="col-span-12">
-        <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
+        <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
             <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5 dark:border-gray-800">
                 <div>
                     <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -414,11 +414,29 @@
                                 @endif
                             </td>
                             <td class="px-5 py-4 sm:px-6 text-end">
-                                <div class="relative inline-block text-left" x-data="{ open: false }">
+                                <div
+                                    class="inline-block text-left"
+                                    x-data="{
+                                        open: false,
+                                        menuStyle: '',
+                                        toggle(e) {
+                                            if (this.open) { this.open = false; return; }
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            const menuHeight = 100;
+                                            const right = window.innerWidth - rect.right;
+                                            const top = (rect.bottom + menuHeight > window.innerHeight && rect.top > menuHeight)
+                                                ? (rect.top - menuHeight - 6)
+                                                : (rect.bottom + 6);
+                                            this.menuStyle = `top: ${top}px; right: ${right}px;`;
+                                            this.open = true;
+                                        }
+                                    }"
+                                    @click.outside="open = false"
+                                    @scroll.window="open = false"
+                                >
                                     <button
                                         type="button"
-                                        @click="open = !open"
-                                        @click.outside="open = false"
+                                        @click="toggle($event)"
                                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/5 dark:hover:text-gray-200 transition cursor-pointer"
                                     >
                                         <svg class="h-5 w-5 fill-current" viewBox="0 0 20 20">
@@ -428,11 +446,10 @@
 
                                     <div
                                         x-show="open"
-                                        x-transition:enter="transition ease-out duration-100"
-                                        x-transition:enter-start="opacity-0 scale-95"
-                                        x-transition:enter-end="opacity-100 scale-100"
+                                        x-transition
+                                        :style="menuStyle"
                                         x-cloak
-                                        class="absolute right-0 z-30 mt-1 w-40 origin-top-right rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900"
+                                        class="fixed z-99999 w-40 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900"
                                     >
                                         <a
                                             href="{{ route('warga.show', $warga->id) }}"

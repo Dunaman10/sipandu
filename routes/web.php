@@ -26,8 +26,10 @@ Route::middleware('auth')->group(function () {
     Route::get('warga/export-excel', [WargaController::class, 'exportExcel'])->name('warga.exportExcel');
     Route::get('warga', [WargaController::class, 'index'])->name('warga.index');
 
-    // Ketua RT & Admin Superadmin: Mengelola Data Master Warga (Tambah, Edit, Hapus) - PRD Section 2
+    // Ketua RT & Admin Superadmin: Mengelola Data Master Warga (Tambah, Edit, Hapus, Import) - PRD Section 2
     Route::middleware('role:admin,ketua_rt')->group(function () {
+        Route::get('warga/download-template', [WargaController::class, 'downloadTemplate'])->name('warga.downloadTemplate');
+        Route::post('warga/import-excel', [WargaController::class, 'importExcel'])->name('warga.importExcel');
         Route::get('warga/create', [WargaController::class, 'create'])->name('warga.create');
         Route::post('warga', [WargaController::class, 'store'])->name('warga.store');
         Route::get('warga/{warga}/edit', [WargaController::class, 'edit'])->name('warga.edit');

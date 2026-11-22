@@ -16,11 +16,11 @@ class RondaSeeder extends Seeder
     public function run(): void
     {
         $ketuaRt = User::where('role', 'ketua_rt')->first() ?? User::first();
-        // Ambil data warga laki-laki dewasa yang ditugaskan ronda
-        $maleWargas = Warga::where('jenis_kelamin', 'L')->get();
+        // Ambil data warga laki-laki dewasa (usia >= 17) yang ditugaskan ronda
+        $maleWargas = Warga::where('jenis_kelamin', 'L')->where('usia', '>=', 17)->get()->values()->all();
 
-        if ($maleWargas->count() < 4) {
-            $maleWargas = Warga::all();
+        if (count($maleWargas) < 4) {
+            $maleWargas = Warga::where('jenis_kelamin', 'L')->get()->all();
         }
 
         $schedules = [
@@ -83,8 +83,9 @@ class RondaSeeder extends Seeder
             );
 
             foreach ($schedData['participants'] as $p) {
-                if (isset($maleWargas[$p['warga_idx']])) {
-                    $warga = $maleWargas[$p['warga_idx']];
+                $idx = $p['warga_idx'] % count($maleWargas);
+                if (isset($maleWargas[$idx])) {
+                    $warga = $maleWargas[$idx];
                     RondaParticipant::updateOrCreate(
                         [
                             'ronda_schedule_id' => $schedule->id,
