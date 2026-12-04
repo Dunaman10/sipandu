@@ -299,57 +299,6 @@
         </div>
     </div>
 
-    <!-- Modul 6: Jadwal Ronda Malam Terdekat (PRD Modul 6) -->
-    <div class="col-span-12 xl:col-span-6">
-        <div class="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/3">
-            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
-                <div>
-                    <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Jadwal Ronda Malam Terdekat</h3>
-                    <p class="text-theme-xs text-gray-400">Pos Keamanan Lingkungan RT 03 Kedaung</p>
-                </div>
-                <a href="{{ route('ronda.index') }}" class="text-theme-xs font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
-                    Kelola Jadwal &rarr;
-                </a>
-            </div>
-
-            @if($upcomingRonda)
-            <div class="mt-4 rounded-xl border border-brand-100 bg-brand-50/40 p-4 dark:border-brand-900/40 dark:bg-brand-950/20">
-                <div class="flex items-center justify-between">
-                    <span class="rounded-md bg-white px-2 py-0.5 text-theme-xs font-semibold text-brand-700 shadow-theme-xs dark:bg-gray-800 dark:text-brand-400">
-                        {{ $upcomingRonda->tanggal_ronda->isoFormat('dddd, D MMMM Y') }}
-                    </span>
-                    <span class="text-theme-xs font-medium text-gray-600 dark:text-gray-400">
-                        Shift: {{ $upcomingRonda->shift_ronda }}
-                    </span>
-                </div>
-                <p class="mt-2 text-theme-xs text-gray-600 dark:text-gray-300">
-                    {{ $upcomingRonda->keterangan_khusus ?? 'Patroli keliling malam rutin lingkungan RT 03' }}
-                </p>
-            </div>
-
-            <div class="mt-4 space-y-2">
-                <p class="text-theme-xs font-semibold uppercase tracking-wider text-gray-400">
-                    Petugas Piket ({{ $upcomingRonda->participants->count() }} Orang):
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    @foreach($upcomingRonda->participants->take(4) as $p)
-                    <div class="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50/70 p-2 dark:border-gray-800 dark:bg-white/[0.02]">
-                        <span class="text-theme-xs font-semibold text-gray-800 dark:text-white/90 truncate">{{ $p->warga->nama_lengkap }}</span>
-                        <span class="text-[10px] text-gray-400 font-medium">
-                            {{ $p->warga->alamat_blok }}
-                        </span>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-            @else
-            <div class="mt-4 py-8 text-center text-theme-xs text-gray-400">
-                Belum ada jadwal ronda yang dibuat.
-            </div>
-            @endif
-        </div>
-    </div>
-
     <!-- Modul 3: Tabel Data Warga Terbaru (PRD Modul 3 & TailAdmin Data Table Style) -->
     <div class="col-span-12">
         <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">

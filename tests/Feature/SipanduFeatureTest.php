@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ClusteringSession;
-use App\Models\RondaParticipant;
-use App\Models\RondaSchedule;
 use App\Models\User;
 use App\Models\Warga;
 use Database\Seeders\DatabaseSeeder;
@@ -100,29 +98,11 @@ class SipanduFeatureTest extends TestCase
         $showResponse->assertSee($session->kode_sesi);
     }
 
-    public function test_ronda_index_and_generate_otomatis(): void
-    {
-        $response = $this->actingAs($this->ketuaRt)->get('/ronda');
-        $response->assertStatus(200);
-        $response->assertSee('Jadwal Ronda Malam');
-
-        $generateResponse = $this->actingAs($this->ketuaRt)->post('/ronda/generate-otomatis', [
-            'tanggal_mulai' => date('Y-m-d'),
-            'jumlah_hari' => 3,
-            'petugas_per_malam' => 4,
-            'shift_ronda' => 'Malam (22:00 - 04:00)',
-        ]);
-        $generateResponse->assertRedirect('/ronda');
-        $generateResponse->assertSessionHas('success');
-    }
-
     public function test_pdf_exports_render_successfully(): void
     {
         $wargaPdf = $this->actingAs($this->ketuaRt)->get('/warga/export-pdf');
         $wargaPdf->assertStatus(200);
 
-        $rondaPdf = $this->actingAs($this->ketuaRt)->get('/ronda/export-pdf');
-        $rondaPdf->assertStatus(200);
     }
 
     public function test_excel_exports_download_successfully(): void
@@ -130,10 +110,6 @@ class SipanduFeatureTest extends TestCase
         $wargaExcel = $this->actingAs($this->ketuaRt)->get('/warga/export-excel');
         $wargaExcel->assertStatus(200);
         $wargaExcel->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-
-        $rondaExcel = $this->actingAs($this->ketuaRt)->get('/ronda/export-excel');
-        $rondaExcel->assertStatus(200);
-        $rondaExcel->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
         $session = ClusteringSession::first();
         if ($session) {
@@ -182,7 +158,6 @@ class SipanduFeatureTest extends TestCase
         $response->assertSee(route('dashboard'));
         $response->assertSee(route('warga.index'));
         $response->assertSee(route('clustering.index'));
-        $response->assertSee(route('ronda.index'));
         $response->assertSee(route('pengguna.index'));
 
         // Pastikan tidak ada class dropdown atau arrow submenu di sidebar

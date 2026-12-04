@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\ClusteringResult;
 use App\Models\ClusteringSession;
-use App\Models\RondaSchedule;
 use App\Models\Warga;
 use Illuminate\Http\Request;
 
@@ -34,18 +33,6 @@ class DashboardController extends Controller
         $usiaData = [];
         foreach ($kelompokUsia as [$min, $max]) {
             $usiaData[] = Warga::whereBetween('usia', [$min, $max])->count();
-        }
-
-        // 3. Ronda Stats: upcoming or today's schedule
-        $upcomingRonda = RondaSchedule::with(['participants.warga'])
-            ->whereDate('tanggal_ronda', '>=', now()->toDateString())
-            ->orderBy('tanggal_ronda', 'asc')
-            ->first();
-
-        if (! $upcomingRonda) {
-            $upcomingRonda = RondaSchedule::with(['participants.warga'])
-                ->orderBy('tanggal_ronda', 'desc')
-                ->first();
         }
 
         // 4. Latest K-Means Clustering Session
@@ -79,7 +66,6 @@ class DashboardController extends Controller
             'persentaseKtp',
             'usiaLabels',
             'usiaData',
-            'upcomingRonda',
             'latestSession',
             'clusterCounts',
             'recentWargas'

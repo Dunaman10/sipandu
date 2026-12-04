@@ -3,7 +3,6 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClusteringController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\RondaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WargaController;
 use Illuminate\Support\Facades\Route;
@@ -49,18 +48,6 @@ Route::middleware('auth')->group(function () {
         Route::get('clustering/{session}/export-pdf', [ClusteringController::class, 'exportPdf'])->name('clustering.exportPdf');
         Route::get('clustering/{session}/export-excel', [ClusteringController::class, 'exportExcel'])->name('clustering.exportExcel');
         Route::delete('clustering/{session}', [ClusteringController::class, 'destroy'])->name('clustering.destroy');
-    });
-
-    // Modul Jadwal Ronda Malam (Generate, Cetak PDF & Excel untuk Mading/Grup WA)
-    Route::get('ronda/export-pdf', [RondaController::class, 'exportPdf'])->name('ronda.exportPdf');
-    Route::get('ronda/export-excel', [RondaController::class, 'exportExcel'])->name('ronda.exportExcel');
-    Route::get('ronda', [RondaController::class, 'index'])->name('ronda.index');
-
-    // Ketua RT & Admin Superadmin: Membuat jadwal & generate bergilir otomatis
-    Route::middleware('role:admin,ketua_rt')->group(function () {
-        Route::post('ronda/generate-otomatis', [RondaController::class, 'generateOtomatis'])->name('ronda.generateOtomatis');
-        Route::post('ronda', [RondaController::class, 'store'])->name('ronda.store');
-        Route::delete('ronda/{ronda}', [RondaController::class, 'destroy'])->name('ronda.destroy');
     });
 
     // Modul Manajemen Pengguna (Admin Superadmin Only) - PRD Section 2
