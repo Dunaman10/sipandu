@@ -172,8 +172,8 @@
                         required
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:bg-gray-900 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:text-white/90"
                     >
-                        <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Administrator (Kelola User &amp; Konfigurasi Sistem)</option>
-                        <option value="ketua_rt" {{ old('role') === 'ketua_rt' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Ketua RT (Data Warga, K-Means Clustering, Ronda Malam)</option>
+                        <option value="pendatang" {{ old('role') === 'pendatang' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Pendatang / Sensus (Lihat Data Warga &amp; Ekspor PDF/Excel)</option>
+                        <option value="ketua_rt" {{ old('role') === 'ketua_rt' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Ketua RT (Kelola User, Data Warga, K-Means Clustering)</option>
                         <option value="bendahara" {{ old('role') === 'bendahara' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Bendahara (Lihat Data Warga &amp; Cetak Laporan)</option>
                     </select>
                     <span class="pointer-events-none absolute top-1/2 right-4 z-30 -translate-y-1/2 text-gray-500 dark:text-gray-400">

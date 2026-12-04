@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('email', 150)->unique();
             $table->string('password', 255);
             $table->string('no_hp', 20)->nullable();
-            $table->enum('role', ['admin', 'ketua_rt', 'bendahara'])->default('ketua_rt');
+            $table->enum('role', ['pendatang', 'ketua_rt', 'bendahara'])->default('ketua_rt');
             $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();

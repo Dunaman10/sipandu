@@ -24,11 +24,6 @@ class RoleMiddleware
             return redirect()->route('login')->withErrors(['username' => 'Akun Anda dinonaktifkan oleh Administrator.']);
         }
 
-        // Admin can access all features
-        if ($request->user()->isAdmin()) {
-            return $next($request);
-        }
-
         if (! in_array($request->user()->role, $roles)) {
             abort(403, 'Anda tidak memiliki hak akses untuk membuka halaman ini.');
         }

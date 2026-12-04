@@ -65,7 +65,7 @@
                         Excel
                     </a>
 
-                    @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                    @if(auth()->user()->isKetuaRt())
                     <button
                         type="button"
                         @click="openImportModal = true"
@@ -307,7 +307,7 @@
                                         Lihat Detail
                                     </a>
 
-                                    @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                                    @if(auth()->user()->isKetuaRt())
                                     <a
                                         href="{{ route('warga.edit', $warga->id) }}"
                                         class="text-theme-xs flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
@@ -356,7 +356,7 @@
         @endif
     </div>
 
-    @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+    @if(auth()->user()->isKetuaRt())
     <!-- Modal Import Data Warga dari Excel -->
     <div
         x-show="openImportModal"

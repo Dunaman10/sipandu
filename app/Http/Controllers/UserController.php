@@ -44,7 +44,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
             'no_hp' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', Rule::in(['admin', 'ketua_rt', 'bendahara'])],
+            'role' => ['required', Rule::in(['pendatang', 'ketua_rt', 'bendahara'])],
             'is_active' => ['boolean'],
         ]);
 
@@ -69,7 +69,7 @@ class UserController extends Controller
             'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users')->ignore($pengguna->id)],
             'password' => ['nullable', 'string', 'min:6'],
             'no_hp' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', Rule::in(['admin', 'ketua_rt', 'bendahara'])],
+            'role' => ['required', Rule::in(['pendatang', 'ketua_rt', 'bendahara'])],
             'is_active' => ['boolean'],
         ]);
 

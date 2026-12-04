@@ -249,7 +249,7 @@
                     </p>
                 </div>
 
-                @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                @if(auth()->user()->isKetuaRt())
                 <form method="POST" action="{{ route('clustering.run') }}">
                     @csrf
                     <button type="submit" class="text-theme-xs inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 font-medium text-white shadow-theme-xs hover:bg-brand-600 transition cursor-pointer">
@@ -311,7 +311,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                    @if(auth()->user()->isKetuaRt())
                     <a
                         href="{{ route('warga.create') }}"
                         class="text-theme-xs inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 font-medium text-white shadow-theme-xs hover:bg-brand-600 transition cursor-pointer"
@@ -406,7 +406,7 @@
                                         >
                                             Detail Warga
                                         </a>
-                                        @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                                        @if(auth()->user()->isKetuaRt())
                                         <a
                                             href="{{ route('warga.edit', $warga->id) }}"
                                             class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-theme-xs font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"

@@ -13,7 +13,7 @@ class SipanduFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected User $admin;
+    protected User $pendatang;
     protected User $ketuaRt;
     protected User $bendahara;
 
@@ -23,7 +23,7 @@ class SipanduFeatureTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->admin = User::where('role', 'admin')->first();
+        $this->pendatang = User::where('role', 'pendatang')->first();
         $this->ketuaRt = User::where('role', 'ketua_rt')->first();
         $this->bendahara = User::where('role', 'bendahara')->first();
     }
@@ -38,12 +38,12 @@ class SipanduFeatureTest extends TestCase
     public function test_user_can_login_with_username(): void
     {
         $response = $this->post('/login', [
-            'login' => 'admin',
+            'login' => 'pendatang',
             'password' => 'password',
         ]);
 
         $response->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($this->admin);
+        $this->assertAuthenticatedAs($this->pendatang);
     }
 
     public function test_dashboard_renders_for_authenticated_users(): void
@@ -67,9 +67,9 @@ class SipanduFeatureTest extends TestCase
     {
         // Batasan Penelitian (Skripsi 1.5): data terbatas pada identitas dasar, usia, dan status ekonomi.
         $this->actingAs($this->bendahara)->get('/kas')->assertNotFound();
-        $this->actingAs($this->admin)->get('/kas/export-pdf')->assertNotFound();
+        $this->actingAs($this->pendatang)->get('/kas/export-pdf')->assertNotFound();
 
-        $dashboard = $this->actingAs($this->admin)->get('/dashboard');
+        $dashboard = $this->actingAs($this->pendatang)->get('/dashboard');
         $dashboard->assertStatus(200);
         $dashboard->assertDontSee('Kas RT');
         $dashboard->assertSee('Sebaran Kelompok Usia Warga');
@@ -134,24 +134,30 @@ class SipanduFeatureTest extends TestCase
         $users->assertStatus(403);
     }
 
-    public function test_ketua_rt_cannot_access_user_management(): void
+    public function test_ketua_rt_has_full_access(): void
     {
-        // PRD Section 2: Kelola user (CRUD User) hanya untuk Admin Superadmin
-        $response = $this->actingAs($this->ketuaRt)->get('/pengguna');
-        $response->assertStatus(403);
+        $this->actingAs($this->ketuaRt)->get('/dashboard')->assertStatus(200);
+        $this->actingAs($this->ketuaRt)->get('/warga')->assertStatus(200);
+        $this->actingAs($this->ketuaRt)->get('/warga/create')->assertStatus(200);
+        $this->actingAs($this->ketuaRt)->get('/clustering')->assertStatus(200);
+        $this->actingAs($this->ketuaRt)->get('/pengguna')->assertStatus(200);
     }
 
-    public function test_admin_superadmin_has_full_access(): void
+    public function test_pendatang_can_only_view_and_export_warga_data(): void
     {
-        $this->actingAs($this->admin)->get('/dashboard')->assertStatus(200);
-        $this->actingAs($this->admin)->get('/warga')->assertStatus(200);
-        $this->actingAs($this->admin)->get('/warga/create')->assertStatus(200);
-        $this->actingAs($this->admin)->get('/pengguna')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/dashboard')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/warga')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/warga/export-pdf')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/warga/export-excel')->assertStatus(200);
+
+        $this->actingAs($this->pendatang)->get('/warga/create')->assertStatus(403);
+        $this->actingAs($this->pendatang)->get('/clustering')->assertStatus(403);
+        $this->actingAs($this->pendatang)->get('/pengguna')->assertStatus(403);
     }
 
     public function test_sidebar_has_direct_links_without_submenus(): void
     {
-        $response = $this->actingAs($this->admin)->get('/dashboard');
+        $response = $this->actingAs($this->ketuaRt)->get('/dashboard');
         $response->assertStatus(200);
 
         // Pastikan link menu utama langsung mengarah ke index halaman

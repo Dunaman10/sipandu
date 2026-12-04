@@ -69,7 +69,7 @@
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:bg-gray-900 h-10 w-full sm:w-44 appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-3.5 py-2 pr-9 text-theme-xs font-medium text-gray-700 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:text-gray-300"
                     >
                         <option value="" class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Semua Hak Akses</option>
-                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Administrator</option>
+                        <option value="pendatang" {{ request('role') === 'pendatang' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Pendatang (Sensus)</option>
                         <option value="ketua_rt" {{ request('role') === 'ketua_rt' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Ketua RT</option>
                         <option value="bendahara" {{ request('role') === 'bendahara' ? 'selected' : '' }} class="text-gray-700 dark:bg-gray-900 dark:text-gray-400">Bendahara</option>
                     </select>
@@ -157,7 +157,7 @@
                     </td>
                     <td class="px-5 py-4 sm:px-6">
                         <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-medium
-                            @if($user->role === 'admin') bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400
+                            @if($user->role === 'pendatang') bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400
                             @elseif($user->role === 'ketua_rt') bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-400
                             @else bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500 @endif">
                             {{ $user->role_label }}

@@ -36,9 +36,9 @@ class User extends Authenticatable
         ];
     }
 
-    public function isAdmin(): bool
+    public function isPendatang(): bool
     {
-        return $this->role === 'admin';
+        return $this->role === 'pendatang';
     }
 
     public function isKetuaRt(): bool
@@ -54,7 +54,7 @@ class User extends Authenticatable
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {
-            'admin' => 'Administrator',
+            'pendatang' => 'Pendatang (Sensus)',
             'ketua_rt' => 'Ketua RT 03',
             'bendahara' => 'Bendahara RT 03',
             default => ucfirst($this->role),

@@ -152,11 +152,11 @@
                             <div class="grid grid-cols-3 gap-2.5">
                                 <button
                                     type="button"
-                                    @click="fillAccount('admin', 'password')"
+                                    @click="fillAccount('pendatang', 'password')"
                                     class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center text-theme-xs font-medium text-gray-700 shadow-theme-xs hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-gray-800 dark:bg-white/3 dark:text-gray-300 dark:hover:border-brand-500/40 dark:hover:text-brand-400 transition cursor-pointer"
                                 >
-                                    <span class="block font-semibold">Admin</span>
-                                    <span class="text-[10px] text-gray-400">admin</span>
+                                    <span class="block font-semibold">Pendatang</span>
+                                    <span class="text-[10px] text-gray-400">pendatang</span>
                                 </button>
                                 <button
                                     type="button"

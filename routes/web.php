@@ -25,8 +25,8 @@ Route::middleware('auth')->group(function () {
     Route::get('warga/export-excel', [WargaController::class, 'exportExcel'])->name('warga.exportExcel');
     Route::get('warga', [WargaController::class, 'index'])->name('warga.index');
 
-    // Ketua RT & Admin Superadmin: Mengelola Data Master Warga (Tambah, Edit, Hapus, Import) - PRD Section 2
-    Route::middleware('role:admin,ketua_rt')->group(function () {
+    // Ketua RT: Mengelola Data Master Warga (Tambah, Edit, Hapus, Import)
+    Route::middleware('role:ketua_rt')->group(function () {
         Route::get('warga/download-template', [WargaController::class, 'downloadTemplate'])->name('warga.downloadTemplate');
         Route::post('warga/import-excel', [WargaController::class, 'importExcel'])->name('warga.importExcel');
         Route::get('warga/create', [WargaController::class, 'create'])->name('warga.create');
@@ -40,8 +40,8 @@ Route::middleware('auth')->group(function () {
     // Detail Warga (diletakkan setelah warga/create agar tidak tertangkap oleh wildcard {warga})
     Route::get('warga/{warga}', [WargaController::class, 'show'])->name('warga.show');
 
-    // Modul Mesin Algoritma K-Means Clustering (Ketua RT & Admin Superadmin) - PRD Section 2 & 3
-    Route::middleware('role:admin,ketua_rt')->group(function () {
+    // Modul Mesin Algoritma K-Means Clustering (Ketua RT)
+    Route::middleware('role:ketua_rt')->group(function () {
         Route::get('clustering', [ClusteringController::class, 'index'])->name('clustering.index');
         Route::post('clustering/run', [ClusteringController::class, 'run'])->name('clustering.run');
         Route::get('clustering/{session}', [ClusteringController::class, 'show'])->name('clustering.show');
@@ -50,8 +50,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('clustering/{session}', [ClusteringController::class, 'destroy'])->name('clustering.destroy');
     });
 
-    // Modul Manajemen Pengguna (Admin Superadmin Only) - PRD Section 2
-    Route::middleware('role:admin')->group(function () {
+    // Modul Manajemen Pengguna (Ketua RT Only)
+    Route::middleware('role:ketua_rt')->group(function () {
         Route::resource('pengguna', UserController::class);
     });
 });

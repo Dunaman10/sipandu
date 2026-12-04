@@ -155,7 +155,7 @@
                             </li>
 
                             <!-- Modul 4: K-Means Clustering (Bansos) -->
-                            @if(auth()->user()->isAdmin() || auth()->user()->isKetuaRt())
+                            @if(auth()->user()->isKetuaRt())
                             <li>
                                 <a
                                     href="{{ route('clustering.index') }}"
@@ -187,8 +187,8 @@
                         </ul>
                     </div>
 
-                    <!-- Menu Group: ADMINISTRASI & SISTEM (Admin Only) -->
-                    @if(auth()->user()->isAdmin())
+                    <!-- Menu Group: ADMINISTRASI & SISTEM (Ketua RT Only) -->
+                    @if(auth()->user()->isKetuaRt())
                     <div>
                         <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase tracking-wider font-semibold">
                             <span class="menu-group-title" :class="sidebarToggle ? 'xl:hidden' : ''">ADMINISTRASI &amp; SISTEM</span>
@@ -369,7 +369,7 @@
                                 </div>
 
                                 <ul class="flex flex-col gap-1 border-b border-gray-100 dark:border-gray-800 pb-2 mb-2 text-sm">
-                                    @if(auth()->user()->isAdmin())
+                                    @if(auth()->user()->isKetuaRt())
                                     <li>
                                         <a href="{{ route('pengguna.index') }}" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                             Kelola Akun Pengguna
