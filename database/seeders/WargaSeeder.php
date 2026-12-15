@@ -632,5 +632,70 @@ class WargaSeeder extends Seeder
             $w['updated_by'] = $adminId;
             Warga::updateOrCreate(['nik' => $w['nik']], $w);
         }
+
+        // Tambahan 50 Kepala Keluarga dengan variasi ekonomi agar Desil 1-10 terisi merata
+        $namaDepan = ['Agus', 'Budi', 'Cahyo', 'Dedi', 'Eko', 'Fajar', 'Gunawan', 'Hendra', 'Irfan', 'Joko', 'Kurniawan', 'Lukman', 'Mulyadi', 'Nugroho', 'Oman', 'Purnomo', 'Rahmat', 'Slamet', 'Taufik', 'Umar', 'Wahyu', 'Yusuf', 'Zainal', 'Amin', 'Bambang'];
+        $namaBelakang = ['Santoso', 'Wijaya', 'Pratama', 'Saputra', 'Hidayat', 'Kusuma', 'Nugraha', 'Setiawan', 'Permana', 'Ramadhan', 'Suryadi', 'Maulana', 'Firmansyah', 'Hakim', 'Susanto'];
+        $pekerjaanList = [
+            1 => ['Buruh Harian Lepas', 'Pemulung', 'Tukang Becak', 'Asisten Rumah Tangga'],
+            2 => ['Ojek Online', 'Pedagang Kaki Lima', 'Tukang Bangunan', 'Penjahit Rumahan'],
+            3 => ['Karyawan Swasta', 'Sopir Angkot', 'Teknisi Servis', 'Pedagang Warung'],
+            4 => ['Wiraswasta', 'PNS / ASN', 'Guru Honorer', 'Karyawan BUMN'],
+            5 => ['Manajer Operasional', 'Pengusaha Kuliner', 'Konsultan IT', 'Dokter Praktik'],
+        ];
+        $rumahList = [
+            1 => 'sewa_kontrak',
+            2 => 'sewa_kontrak',
+            3 => 'menumpang',
+            4 => 'milik_sendiri',
+            5 => 'milik_sendiri',
+        ];
+
+        for ($i = 11; $i <= 60; $i++) {
+            $skor = (($i - 1) % 5) + 1; // 1..5 merata
+            $penghasilanBase = match ($skor) {
+                1 => 850000 + (($i * 110000) % 750000),
+                2 => 1800000 + (($i * 150000) % 1000000),
+                3 => 3200000 + (($i * 230000) % 1500000),
+                4 => 5200000 + (($i * 350000) % 2500000),
+                5 => 8500000 + (($i * 650000) % 6500000),
+            };
+            $usia = 25 + (($i * 3) % 43);
+            $tanggungan = match ($skor) {
+                1 => 3 + ($i % 3),
+                2 => 2 + ($i % 3),
+                3 => 1 + ($i % 3),
+                4 => 1 + ($i % 2),
+                5 => $i % 3,
+            };
+            $nama = $namaDepan[$i % count($namaDepan)] . ' ' . $namaBelakang[($i * 3) % count($namaBelakang)];
+            $pekerjaan = $pekerjaanList[$skor][$i % count($pekerjaanList[$skor])];
+            $nik = '327401120382' . str_pad((string) ($i + 100), 4, '0', STR_PAD_LEFT);
+            $noKk = '327401150810' . str_pad((string) $i, 4, '0', STR_PAD_LEFT);
+            $blok = 'Blok ' . chr(65 + ($i % 5)) . (($i % 4) + 1) . ' No. ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+
+            Warga::updateOrCreate(
+                ['nik' => $nik],
+                [
+                    'no_kk' => $noKk,
+                    'status_dalam_keluarga' => 'kepala_keluarga',
+                    'nama_lengkap' => $nama,
+                    'jenis_kelamin' => ($i % 7 === 0) ? 'P' : 'L',
+                    'agama' => 'Islam',
+                    'tempat_lahir' => 'Tangerang',
+                    'tanggal_lahir' => now()->subYears($usia)->format('Y-m-d'),
+                    'alamat_blok' => $blok,
+                    'status_ktp' => 'ada',
+                    'pekerjaan' => $pekerjaan,
+                    'usia' => $usia,
+                    'penghasilan_bulanan' => $penghasilanBase,
+                    'skor_ekonomi' => $skor,
+                    'status_kepemilikan_rumah' => $rumahList[$skor],
+                    'keterangan' => 'Data warga KK #' . $i,
+                    'created_by' => $adminId,
+                    'updated_by' => $adminId,
+                ]
+            );
+        }
     }
 }

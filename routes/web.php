@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClusteringController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DesilController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WargaController;
 use Illuminate\Support\Facades\Route;
@@ -48,6 +49,11 @@ Route::middleware('auth')->group(function () {
         Route::get('clustering/{session}/export-pdf', [ClusteringController::class, 'exportPdf'])->name('clustering.exportPdf');
         Route::get('clustering/{session}/export-excel', [ClusteringController::class, 'exportExcel'])->name('clustering.exportExcel');
         Route::delete('clustering/{session}', [ClusteringController::class, 'destroy'])->name('clustering.destroy');
+    });
+
+    // Modul Pemetaan Desil Kesejahteraan (Ketua RT & Bendahara)
+    Route::middleware('role:ketua_rt,bendahara')->group(function () {
+        Route::get('desil', [DesilController::class, 'index'])->name('desil.index');
     });
 
     // Modul Manajemen Pengguna (Ketua RT Only)

@@ -275,7 +275,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    @foreach($session->results as $res)
+                    @foreach($results as $res)
                     <tr
                         x-show="(clusterFilter === '' || clusterFilter === '{{ $res->cluster_terpilih }}') && (searchQuery === '' || '{{ strtolower($res->warga->nama_lengkap . ' ' . $res->warga->no_kk . ' ' . $res->warga->nik . ' ' . $res->warga->alamat_blok) }}'.includes(searchQuery.toLowerCase()))"
                         class="transition hover:bg-gray-50/60 dark:hover:bg-white/[0.02]"
@@ -336,6 +336,11 @@
                 </tbody>
             </table>
         </div>
+        @if($results->hasPages())
+        <div class="border-t border-gray-100 px-5 py-4 sm:px-6 dark:border-gray-800">
+            {{ $results->links() }}
+        </div>
+        @endif
     </div>
 
     <!-- TAB 2: Jejak Langkah Iterasi K-Means -->

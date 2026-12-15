@@ -287,68 +287,6 @@
 
             <!-- Right: Tabel Jadwal Penugasan Ronda Malam (7 Cols) -->
             <div class="lg:col-span-7">
-                <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
-                    <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6 dark:border-gray-800">
-                        <div>
-                            <h4 class="text-base font-semibold text-gray-800 dark:text-white/90">
-                                Jadwal Penugasan Ronda Malam
-                            </h4>
-                            <p class="text-theme-xs text-gray-500 dark:text-gray-400">
-                                Daftar giliran piket pos keamanan lingkungan RT 03
-                            </p>
-                        </div>
-                        <a href="{{ route('ronda.index') }}" class="text-theme-xs font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
-                            Lihat Semua &rarr;
-                        </a>
-                    </div>
-
-                    <div class="custom-scrollbar max-w-full overflow-x-auto">
-                        <table class="min-w-full">
-                            <thead>
-                                <tr class="border-b border-gray-100 dark:border-gray-800">
-                                    <th class="px-5 py-3 text-left sm:px-6">
-                                        <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Tanggal Ronda</p>
-                                    </th>
-                                    <th class="px-5 py-3 text-left sm:px-6">
-                                        <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Shift</p>
-                                    </th>
-                                    <th class="px-5 py-3 text-left sm:px-6">
-                                        <p class="text-theme-xs font-medium text-gray-500 dark:text-gray-400">Catatan Jadwal</p>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                                @forelse($warga->rondaParticipants as $rp)
-                                <tr class="transition hover:bg-gray-50/60 dark:hover:bg-white/[0.02]">
-                                    <td class="px-5 py-3.5 whitespace-nowrap sm:px-6">
-                                        <p class="text-theme-sm font-medium text-gray-800 dark:text-white/90">
-                                            {{ $rp->schedule && $rp->schedule->tanggal_ronda ? $rp->schedule->tanggal_ronda->isoFormat('dddd, D MMMM Y') : '-' }}
-                                        </p>
-                                    </td>
-                                    <td class="px-5 py-3.5 whitespace-nowrap sm:px-6">
-                                        <span class="bg-brand-50 text-theme-xs text-brand-600 dark:bg-brand-500/15 dark:text-brand-400 inline-flex rounded-full px-2.5 py-0.5 font-medium">
-                                            {{ $rp->schedule->shift_ronda ?? 'Malam' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-3.5 sm:px-6">
-                                        <p class="text-theme-sm text-gray-500 dark:text-gray-400">
-                                            {{ $rp->schedule->keterangan_khusus ?? 'Patroli rutin pos ronda' }}
-                                        </p>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="3" class="px-5 py-8 text-center sm:px-6">
-                                        <p class="text-theme-sm text-gray-500 dark:text-gray-400">
-                                            Belum ada riwayat penugasan jadwal ronda malam.
-                                        </p>
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
         </div>
     </div>

@@ -42,7 +42,9 @@ class ClusteringController extends Controller
         $cluster2Count = $session->results->where('cluster_terpilih', 'cluster_2')->count();
         $cluster3Count = $session->results->where('cluster_terpilih', 'cluster_3')->count();
 
-        return view('clustering.show', compact('session', 'cluster1Count', 'cluster2Count', 'cluster3Count'));
+        $results = $session->results()->with('warga')->paginate(10)->withQueryString();
+
+        return view('clustering.show', compact('session', 'results', 'cluster1Count', 'cluster2Count', 'cluster3Count'));
     }
 
     public function destroy(ClusteringSession $session)

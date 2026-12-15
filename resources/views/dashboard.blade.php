@@ -299,6 +299,24 @@
         </div>
     </div>
 
+    <!-- Grafik Sebaran Desil Kesejahteraan (1-10) -->
+    <div class="col-span-12 xl:col-span-6">
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/3">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
+                <div>
+                    <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Grafik Sebaran Desil (1–10)</h3>
+                    <p class="text-theme-xs text-gray-400">Distribusi kesejahteraan warga berdasarkan hasil clustering</p>
+                </div>
+                @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
+                <a href="{{ route('desil.index') }}" class="text-theme-xs font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
+                    Detail Desil &rarr;
+                </a>
+                @endif
+            </div>
+            <div id="dashboardDesilChart" class="mt-4 min-h-[260px]"></div>
+        </div>
+    </div>
+
     <!-- Modul 3: Tabel Data Warga Terbaru (PRD Modul 3 & TailAdmin Data Table Style) -->
     <div class="col-span-12">
         <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
@@ -435,6 +453,30 @@
     window.usiaLabels = @json($usiaLabels);
     window.usiaData = @json($usiaData);
     window.ktpPercent = {{ $persentaseKtp }};
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const desilEl = document.querySelector('#dashboardDesilChart');
+        if (!desilEl || typeof ApexCharts === 'undefined') return;
+
+        const desilCounts = @json(array_values($desilCounts));
+        new ApexCharts(desilEl, {
+            series: [{ name: 'Jumlah Warga', data: desilCounts }],
+            chart: { type: 'bar', height: 260, toolbar: { show: false }, fontFamily: 'Outfit, sans-serif' },
+            plotOptions: { bar: { distributed: true, borderRadius: 5, columnWidth: '55%' } },
+            colors: ['#ef4444', '#ef4444', '#f97316', '#f97316', '#eab308', '#3b82f6', '#3b82f6', '#22c55e', '#10b981', '#059669'],
+            dataLabels: { enabled: true },
+            legend: { show: false },
+            xaxis: {
+                categories: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'],
+                labels: { style: { colors: '#9ca3af', fontSize: '11px' } }
+            },
+            yaxis: {
+                labels: { style: { colors: '#9ca3af', fontSize: '11px' }, formatter: (v) => Math.round(v) }
+            },
+            grid: { borderColor: 'rgba(156, 163, 175, 0.15)' },
+            tooltip: { y: { formatter: (v) => v + ' Warga' } }
+        }).render();
+    });
 </script>
 @endpush
 @endsection

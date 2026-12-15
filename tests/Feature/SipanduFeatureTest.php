@@ -152,7 +152,14 @@ class SipanduFeatureTest extends TestCase
 
         $this->actingAs($this->pendatang)->get('/warga/create')->assertStatus(403);
         $this->actingAs($this->pendatang)->get('/clustering')->assertStatus(403);
+        $this->actingAs($this->pendatang)->get('/desil')->assertStatus(403);
         $this->actingAs($this->pendatang)->get('/pengguna')->assertStatus(403);
+    }
+
+    public function test_desil_accessible_by_ketua_rt_and_bendahara(): void
+    {
+        $this->actingAs($this->ketuaRt)->get('/desil')->assertStatus(200)->assertSee('Pemetaan Desil Kesejahteraan');
+        $this->actingAs($this->bendahara)->get('/desil')->assertStatus(200)->assertSee('Pemetaan Desil Kesejahteraan');
     }
 
     public function test_sidebar_has_direct_links_without_submenus(): void

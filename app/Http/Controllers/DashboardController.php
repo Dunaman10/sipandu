@@ -55,6 +55,8 @@ class DashboardController extends Controller
             $clusterCounts['cluster_3'] = $counts['cluster_3'] ?? 0;
         }
 
+        $desilCounts = DesilController::getDesilCountsForSession($latestSession);
+
         // 5. Recent Warga (5 latest)
         $recentWargas = Warga::latest('id')->take(5)->get();
 
@@ -68,6 +70,7 @@ class DashboardController extends Controller
             'usiaData',
             'latestSession',
             'clusterCounts',
+            'desilCounts',
             'recentWargas'
         ));
     }

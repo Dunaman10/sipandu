@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') | SIPANDU RT 03 - TailAdmin</title>
+    <title>@yield('title', 'Dashboard') | SIPANDU RT 03</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
@@ -73,9 +73,10 @@
                 class="sidebar-header flex items-center gap-2 pt-8 pb-7"
             >
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                    <span class="logo flex items-center gap-2 shrink-0 whitespace-nowrap" :class="sidebarToggle ? 'hidden' : 'flex'">
-                        <img class="dark:hidden h-8 w-auto shrink-0" src="/images/logo/logo.svg" alt="SIPANDU Logo" />
-                        <img class="hidden dark:block h-8 w-auto shrink-0" src="/images/logo/logo-dark.svg" alt="SIPANDU Logo" />
+                    <span class="logo flex items-center gap-2.5 shrink-0 whitespace-nowrap" :class="sidebarToggle ? 'hidden' : 'flex'">
+                        <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                            SIPANDU
+                        </span>
                         <span class="shrink-0 inline-flex items-center rounded bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400 whitespace-nowrap leading-none">
                             RT 03
                         </span>
@@ -180,6 +181,35 @@
                                         K-Means Clustering
                                     </span>
                                     <span class="bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400 rounded-full px-2 py-0.5 text-xs font-semibold" :class="sidebarToggle ? 'xl:hidden' : ''">AI</span>
+                                </a>
+                            </li>
+                            @endif
+
+                            <!-- Modul 5: Pemetaan Desil Kesejahteraan (Ketua RT & Bendahara) -->
+                            @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
+                            <li>
+                                <a
+                                    href="{{ route('desil.index') }}"
+                                    class="menu-item group {{ request()->routeIs('desil.*') ? 'menu-item-active' : 'menu-item-inactive' }}"
+                                >
+                                    <svg
+                                        class="{{ request()->routeIs('desil.*') ? 'menu-item-icon-active' : 'menu-item-icon-inactive' }}"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            clip-rule="evenodd"
+                                            d="M4 5C4 3.89543 4.89543 3 6 3H18C19.1046 3 20 3.89543 20 5V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V5ZM6 5V19H18V5H6ZM8 8C8 7.44772 8.44772 7 9 7H15C15.5523 7 16 7.44772 16 8C16 8.55228 15.5523 9 15 9H9C8.44772 9 8 8.55228 8 8ZM8 12C8 11.4477 8.44772 11 9 11H15C15.5523 11 16 11.4477 16 12C16 12.5523 15.5523 13 15 13H9C8.44772 13 8 12.5523 8 12ZM9 15C8.44772 15 8 15.4477 8 16C8 16.5523 8.44772 17 9 17H13C13.5523 17 14 16.5523 14 16C14 15.4477 13.5523 15 13 15H9Z"
+                                            fill="currentColor"
+                                        />
+                                    </svg>
+                                    <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">
+                                        Pemetaan Desil
+                                    </span>
                                 </a>
                             </li>
                             @endif
