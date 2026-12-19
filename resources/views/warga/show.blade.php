@@ -85,7 +85,7 @@
                     >
                         &larr; Kembali
                     </a>
-                    @if(auth()->user()->isKetuaRt())
+                    @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
                     <a
                         href="{{ route('warga.edit', $warga->id) }}"
                         class="bg-brand-500 shadow-theme-xs hover:bg-brand-600 inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition"

@@ -98,6 +98,10 @@
                     <input
                         type="text"
                         name="username"
+                        minlength="4"
+                        maxlength="30"
+                        pattern="[a-zA-Z0-9._-]+"
+                        title="4-30 karakter (huruf, angka, titik, underscore, atau strip)"
                         value="{{ old('username', $user->username) }}"
                         required
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:bg-gray-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:text-white/90 dark:placeholder:text-white/30"
@@ -152,6 +156,10 @@
                     <input
                         type="text"
                         name="no_hp"
+                        inputmode="numeric"
+                        pattern="[0-9]{10,15}"
+                        maxlength="15"
+                        title="Nomor HP harus berupa 10-15 digit angka"
                         value="{{ old('no_hp', $user->no_hp) }}"
                         placeholder="08xxxxxxxxxx"
                         class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:bg-gray-900 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:text-white/90 dark:placeholder:text-white/30"

@@ -6,6 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') | SIPANDU RT 03</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23465fff'/%3E%3Cpath d='M10 24V10a2 2 0 012-2h8a2 2 0 012 2v14m-14 0h16m-11-10h1m3 0h1m-5 4h1m3 0h1m-4 6v-3a1 1 0 011-1h2a1 1 0 011 1v3' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap" rel="stylesheet">
@@ -72,8 +73,13 @@
                 :class="sidebarToggle ? 'justify-center' : 'justify-between'"
                 class="sidebar-header flex items-center gap-2 pt-8 pb-7"
             >
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                    <span class="logo flex items-center gap-2.5 shrink-0 whitespace-nowrap" :class="sidebarToggle ? 'hidden' : 'flex'">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white shadow-theme-xs">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </span>
+                    <span class="logo flex items-center gap-2 shrink-0 whitespace-nowrap" :class="sidebarToggle ? 'hidden' : 'flex'">
                         <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
                             SIPANDU
                         </span>
@@ -81,12 +87,6 @@
                             RT 03
                         </span>
                     </span>
-                    <img
-                        class="logo-icon h-8 w-8"
-                        :class="sidebarToggle ? 'xl:block' : 'hidden'"
-                        src="/images/logo/logo-icon.svg"
-                        alt="Logo Icon"
-                    />
                 </a>
             </div>
             <!-- SIDEBAR HEADER -->
@@ -123,7 +123,7 @@
                                         />
                                     </svg>
                                     <span class="menu-item-text" :class="sidebarToggle ? 'xl:hidden' : ''">
-                                        Dashboard Ringkasan
+                                        Dashboard
                                     </span>
                                 </a>
                             </li>
@@ -156,7 +156,7 @@
                             </li>
 
                             <!-- Modul 4: K-Means Clustering (Bansos) -->
-                            @if(auth()->user()->isKetuaRt())
+                            @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
                             <li>
                                 <a
                                     href="{{ route('clustering.index') }}"
@@ -185,8 +185,8 @@
                             </li>
                             @endif
 
-                            <!-- Modul 5: Pemetaan Desil Kesejahteraan (Ketua RT & Bendahara) -->
-                            @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
+                            <!-- Modul 5: Pemetaan Desil Kesejahteraan (Bendahara & Pendatang) -->
+                            @if(auth()->user()->isBendahara() || auth()->user()->isPendatang())
                             <li>
                                 <a
                                     href="{{ route('desil.index') }}"
@@ -217,8 +217,8 @@
                         </ul>
                     </div>
 
-                    <!-- Menu Group: ADMINISTRASI & SISTEM (Ketua RT Only) -->
-                    @if(auth()->user()->isKetuaRt())
+                    <!-- Menu Group: ADMINISTRASI & SISTEM (Bendahara Only) -->
+                    @if(auth()->user()->isBendahara())
                     <div>
                         <h3 class="mb-4 text-xs leading-5 text-gray-400 uppercase tracking-wider font-semibold">
                             <span class="menu-group-title" :class="sidebarToggle ? 'xl:hidden' : ''">ADMINISTRASI &amp; SISTEM</span>
@@ -365,7 +365,7 @@
                         <div class="relative" x-data="{ dropdownOpen: false }" @click.outside="dropdownOpen = false">
                             <a class="flex items-center text-gray-700 dark:text-gray-400 cursor-pointer" href="#" @click.prevent="dropdownOpen = !dropdownOpen">
                                 <span class="mr-3 h-11 w-11 overflow-hidden rounded-full ring-2 ring-brand-500/30">
-                                    <img src="/images/user/owner.png" alt="Avatar" class="h-full w-full object-cover" />
+                                    <img src="{{ auth()->user()->avatar_url }}" alt="Avatar" class="h-full w-full object-cover" />
                                 </span>
                                 <div class="text-left hidden sm:block mr-2">
                                     <span class="text-theme-sm block font-semibold text-gray-800 dark:text-white/90 leading-tight">
@@ -399,7 +399,12 @@
                                 </div>
 
                                 <ul class="flex flex-col gap-1 border-b border-gray-100 dark:border-gray-800 pb-2 mb-2 text-sm">
-                                    @if(auth()->user()->isKetuaRt())
+                                    <li>
+                                        <a href="{{ route('profile.edit') }}" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
+                                            Profil Saya
+                                        </a>
+                                    </li>
+                                    @if(auth()->user()->isBendahara())
                                     <li>
                                         <a href="{{ route('pengguna.index') }}" class="group text-theme-sm flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
                                             Kelola Akun Pengguna

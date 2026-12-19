@@ -114,6 +114,19 @@
             <button type="submit" class="h-10 rounded-lg bg-brand-500 px-4 text-xs font-medium text-white hover:bg-brand-600 transition cursor-pointer">
                 Filter
             </button>
+            <a
+                href="{{ route('desil.exportPdf', request()->only(['session_id', 'desil', 'search'])) }}"
+                target="_blank"
+                class="inline-flex h-10 items-center rounded-lg border border-error-200 bg-error-50 px-3.5 text-xs font-medium text-error-600 hover:bg-error-100 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400 transition"
+            >
+                Export PDF
+            </a>
+            <a
+                href="{{ route('desil.exportExcel', request()->only(['session_id', 'desil', 'search'])) }}"
+                class="inline-flex h-10 items-center rounded-lg border border-success-200 bg-success-50 px-3.5 text-xs font-medium text-success-600 hover:bg-success-100 dark:border-success-500/30 dark:bg-success-500/10 dark:text-success-400 transition"
+            >
+                Export Excel
+            </a>
         </form>
     </div>
 

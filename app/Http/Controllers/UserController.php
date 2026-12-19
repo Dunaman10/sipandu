@@ -36,17 +36,50 @@ class UserController extends Controller
         return view('pengguna.create');
     }
 
-    public function store(Request $request)
+    private function validationRules(?int $ignoreId = null): array
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
-            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+        return [
+            'name' => ['required', 'string', 'min:3', 'max:150'],
+            'username' => [
+                'required',
+                'string',
+                'min:4',
+                'max:30',
+                'regex:/^[a-zA-Z0-9._-]+$/',
+                Rule::unique('users', 'username')->ignore($ignoreId),
+            ],
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($ignoreId),
+            ],
+            'password' => [$ignoreId ? 'nullable' : 'required', 'string', 'min:8'],
+            'no_hp' => ['nullable', 'regex:/^[0-9]{10,15}$/'],
             'role' => ['required', Rule::in(['pendatang', 'ketua_rt', 'bendahara'])],
             'is_active' => ['boolean'],
-        ]);
+        ];
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'name.min' => 'Nama lengkap minimal 3 karakter.',
+            'username.min' => 'Username minimal 4 karakter.',
+            'username.max' => 'Username maksimal 30 karakter.',
+            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik (.), garis bawah (_), atau strip (-).',
+            'username.unique' => 'Username sudah digunakan.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'no_hp.regex' => 'Nomor HP harus berupa angka (10–15 digit).',
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate($this->validationRules(), $this->validationMessages());
 
         $validated['password'] = Hash::make($validated['password']);
         $validated['is_active'] = $request->has('is_active');
@@ -63,15 +96,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $pengguna)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users')->ignore($pengguna->id)],
-            'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users')->ignore($pengguna->id)],
-            'password' => ['nullable', 'string', 'min:6'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
-            'role' => ['required', Rule::in(['pendatang', 'ketua_rt', 'bendahara'])],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validate($this->validationRules($pengguna->id), $this->validationMessages());
 
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);

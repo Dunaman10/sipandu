@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -19,6 +20,7 @@ class User extends Authenticatable
         'email',
         'password',
         'no_hp',
+        'avatar',
         'role',
         'is_active',
     ];
@@ -59,6 +61,22 @@ class User extends Authenticatable
             'bendahara' => 'Bendahara RT 03',
             default => ucfirst($this->role),
         };
+    }
+
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar && Storage::disk('public')->exists($this->avatar)) {
+            return asset('storage/' . $this->avatar);
+        }
+
+        $initial = mb_strtoupper(mb_substr($this->name ?? 'U', 0, 1));
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            . '<rect width="64" height="64" rx="32" fill="#465fff"/>'
+            . '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="bold">'
+            . htmlspecialchars($initial, ENT_QUOTES, 'UTF-8')
+            . '</text></svg>';
+
+        return 'data:image/svg+xml;utf8,' . rawurlencode($svg);
     }
 
     public function wargasCreated(): HasMany

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ClusteringResult;
 use App\Models\ClusteringSession;
+use App\Services\SimpleXlsxExporter;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -58,7 +60,7 @@ class DesilController extends Controller
         return $desilCounts;
     }
 
-    public function index(Request $request)
+    private function buildDesilData(Request $request): array
     {
         $sessions = ClusteringSession::latest('id')->get();
         $selectedSessionId = $request->input('session_id');
@@ -124,10 +126,22 @@ class DesilController extends Controller
             }
         }
 
-        $prioritasBansosCount = $desilCounts[1] + $desilCounts[2] + $desilCounts[3] + $desilCounts[4];
-        $menengahCount = $desilCounts[5] + $desilCounts[6] + $desilCounts[7];
-        $mampuCount = $desilCounts[8] + $desilCounts[9] + $desilCounts[10];
-        $totalWarga = array_sum($desilCounts);
+        return [
+            'sessions' => $sessions,
+            'session' => $session,
+            'mappedResults' => $mappedResults,
+            'desilCounts' => $desilCounts,
+            'prioritasBansosCount' => $desilCounts[1] + $desilCounts[2] + $desilCounts[3] + $desilCounts[4],
+            'menengahCount' => $desilCounts[5] + $desilCounts[6] + $desilCounts[7],
+            'mampuCount' => $desilCounts[8] + $desilCounts[9] + $desilCounts[10],
+            'totalWarga' => array_sum($desilCounts),
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $data = $this->buildDesilData($request);
+        $mappedResults = $data['mappedResults'];
 
         $perPage = 10;
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
@@ -143,15 +157,68 @@ class DesilController extends Controller
         );
 
         return view('desil.index', [
-            'sessions' => $sessions,
-            'session' => $session,
+            'sessions' => $data['sessions'],
+            'session' => $data['session'],
             'results' => $paginatedResults,
-            'desilCounts' => $desilCounts,
+            'desilCounts' => $data['desilCounts'],
             'desilLabels' => self::DESIL_LABELS,
-            'prioritasBansosCount' => $prioritasBansosCount,
-            'menengahCount' => $menengahCount,
-            'mampuCount' => $mampuCount,
-            'totalWarga' => $totalWarga,
+            'prioritasBansosCount' => $data['prioritasBansosCount'],
+            'menengahCount' => $data['menengahCount'],
+            'mampuCount' => $data['mampuCount'],
+            'totalWarga' => $data['totalWarga'],
         ]);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $data = $this->buildDesilData($request);
+        $kodeSesi = $data['session'] ? $data['session']->kode_sesi : 'kosong';
+
+        $pdf = Pdf::loadView('reports.desil_pdf', [
+            'session' => $data['session'],
+            'results' => $data['mappedResults'],
+            'desilCounts' => $data['desilCounts'],
+            'prioritasBansosCount' => $data['prioritasBansosCount'],
+            'menengahCount' => $data['menengahCount'],
+            'mampuCount' => $data['mampuCount'],
+            'totalWarga' => $data['totalWarga'],
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Laporan_Desil_RT03_' . $kodeSesi . '.pdf');
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $data = $this->buildDesilData($request);
+        $kodeSesi = $data['session'] ? $data['session']->kode_sesi : 'kosong';
+
+        $headers = [
+            'No',
+            'NIK',
+            'No. KK',
+            'Nama Warga',
+            'Penghasilan Bulanan (Rp)',
+            'Jumlah Tanggungan',
+            'Cluster',
+            'Desil',
+            'Kategori Kesejahteraan',
+        ];
+
+        $rows = [];
+        foreach ($data['mappedResults'] as $index => $item) {
+            $rows[] = [
+                $index + 1,
+                (string) ($item->warga->nik ?? '-'),
+                (string) ($item->warga->no_kk ?? '-'),
+                $item->warga->nama_lengkap ?? '-',
+                (float) ($item->warga->penghasilan_bulanan ?? 0),
+                (int) ($item->warga->jumlah_tanggungan ?? 0),
+                strtoupper(str_replace('_', ' ', $item->cluster_terpilih)),
+                'Desil ' . $item->desil,
+                $item->desil_label,
+            ];
+        }
+
+        return SimpleXlsxExporter::download('Laporan_Desil_RT03_' . $kodeSesi . '.xlsx', 'Pemetaan Desil', $headers, $rows);
     }
 }

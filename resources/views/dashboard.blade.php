@@ -249,7 +249,7 @@
                     </p>
                 </div>
 
-                @if(auth()->user()->isKetuaRt())
+                @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
                 <form method="POST" action="{{ route('clustering.run') }}">
                     @csrf
                     <button type="submit" class="text-theme-xs inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 font-medium text-white shadow-theme-xs hover:bg-brand-600 transition cursor-pointer">
@@ -307,7 +307,7 @@
                     <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Grafik Sebaran Desil (1–10)</h3>
                     <p class="text-theme-xs text-gray-400">Distribusi kesejahteraan warga berdasarkan hasil clustering</p>
                 </div>
-                @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
+                @if(auth()->user()->isBendahara() || auth()->user()->isPendatang())
                 <a href="{{ route('desil.index') }}" class="text-theme-xs font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
                     Detail Desil &rarr;
                 </a>
@@ -329,7 +329,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    @if(auth()->user()->isKetuaRt())
+                    @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
                     <a
                         href="{{ route('warga.create') }}"
                         class="text-theme-xs inline-flex h-10 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 font-medium text-white shadow-theme-xs hover:bg-brand-600 transition cursor-pointer"
@@ -424,7 +424,7 @@
                                         >
                                             Detail Warga
                                         </a>
-                                        @if(auth()->user()->isKetuaRt())
+                                        @if(auth()->user()->isKetuaRt() || auth()->user()->isBendahara())
                                         <a
                                             href="{{ route('warga.edit', $warga->id) }}"
                                             class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-theme-xs font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"

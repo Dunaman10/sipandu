@@ -119,28 +119,24 @@ class SipanduFeatureTest extends TestCase
         }
     }
 
-    public function test_bendahara_cannot_access_warga_create_or_clustering_or_user_management(): void
+    public function test_bendahara_has_full_access(): void
     {
-        // PRD Section 2: Bendahara hanya melihat daftar warga, tidak mengelola (tambah/edit/hapus)
-        $wargaCreate = $this->actingAs($this->bendahara)->get('/warga/create');
-        $wargaCreate->assertStatus(403);
-
-        // PRD Section 2: Clustering adalah hak akses Ketua RT & Admin
-        $clustering = $this->actingAs($this->bendahara)->get('/clustering');
-        $clustering->assertStatus(403);
-
-        // PRD Section 2: Kelola user adalah hak akses Admin Superadmin
-        $users = $this->actingAs($this->bendahara)->get('/pengguna');
-        $users->assertStatus(403);
+        $this->actingAs($this->bendahara)->get('/dashboard')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/warga')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/warga/create')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/clustering')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/desil')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/pengguna')->assertStatus(200);
     }
 
-    public function test_ketua_rt_has_full_access(): void
+    public function test_ketua_rt_access_limited_to_dashboard_warga_and_clustering(): void
     {
         $this->actingAs($this->ketuaRt)->get('/dashboard')->assertStatus(200);
         $this->actingAs($this->ketuaRt)->get('/warga')->assertStatus(200);
         $this->actingAs($this->ketuaRt)->get('/warga/create')->assertStatus(200);
         $this->actingAs($this->ketuaRt)->get('/clustering')->assertStatus(200);
-        $this->actingAs($this->ketuaRt)->get('/pengguna')->assertStatus(200);
+        $this->actingAs($this->ketuaRt)->get('/desil')->assertStatus(403);
+        $this->actingAs($this->ketuaRt)->get('/pengguna')->assertStatus(403);
     }
 
     public function test_pendatang_can_only_view_and_export_warga_data(): void
@@ -150,21 +146,27 @@ class SipanduFeatureTest extends TestCase
         $this->actingAs($this->pendatang)->get('/warga/export-pdf')->assertStatus(200);
         $this->actingAs($this->pendatang)->get('/warga/export-excel')->assertStatus(200);
 
+        $this->actingAs($this->pendatang)->get('/desil')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/desil/export-pdf')->assertStatus(200);
+        $this->actingAs($this->pendatang)->get('/desil/export-excel')->assertStatus(200);
+
         $this->actingAs($this->pendatang)->get('/warga/create')->assertStatus(403);
         $this->actingAs($this->pendatang)->get('/clustering')->assertStatus(403);
-        $this->actingAs($this->pendatang)->get('/desil')->assertStatus(403);
         $this->actingAs($this->pendatang)->get('/pengguna')->assertStatus(403);
     }
 
-    public function test_desil_accessible_by_ketua_rt_and_bendahara(): void
+    public function test_desil_accessible_by_bendahara(): void
     {
-        $this->actingAs($this->ketuaRt)->get('/desil')->assertStatus(200)->assertSee('Pemetaan Desil Kesejahteraan');
         $this->actingAs($this->bendahara)->get('/desil')->assertStatus(200)->assertSee('Pemetaan Desil Kesejahteraan');
+        $this->actingAs($this->bendahara)->get('/desil/export-pdf')->assertStatus(200);
+        $this->actingAs($this->bendahara)->get('/desil/export-excel')
+            ->assertStatus(200)
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function test_sidebar_has_direct_links_without_submenus(): void
     {
-        $response = $this->actingAs($this->ketuaRt)->get('/dashboard');
+        $response = $this->actingAs($this->bendahara)->get('/dashboard');
         $response->assertStatus(200);
 
         // Pastikan link menu utama langsung mengarah ke index halaman
@@ -176,6 +178,45 @@ class SipanduFeatureTest extends TestCase
         // Pastikan tidak ada class dropdown atau arrow submenu di sidebar
         $response->assertDontSee('menu-dropdown');
         $response->assertDontSee('menu-item-arrow');
+    }
+
+    public function test_user_creation_validation_rules(): void
+    {
+        $invalid = $this->actingAs($this->bendahara)->post('/pengguna', [
+            'name' => 'Ab',
+            'username' => 'user invalid!',
+            'email' => 'bukan-email',
+            'password' => '123',
+            'no_hp' => '0812abc',
+            'role' => 'pendatang',
+        ]);
+        $invalid->assertSessionHasErrors(['name', 'username', 'email', 'password', 'no_hp']);
+
+        $valid = $this->actingAs($this->bendahara)->post('/pengguna', [
+            'name' => 'Petugas Baru',
+            'username' => 'petugas_baru',
+            'email' => 'petugas.baru@sipandu.test',
+            'password' => 'password123',
+            'no_hp' => '081234567890',
+            'role' => 'pendatang',
+            'is_active' => '1',
+        ]);
+        $valid->assertRedirect('/pengguna');
+        $valid->assertSessionHas('success');
+    }
+
+    public function test_user_can_view_and_update_own_profile(): void
+    {
+        $this->actingAs($this->pendatang)->get('/profile')->assertStatus(200)->assertSee('Profil Saya');
+
+        $response = $this->actingAs($this->pendatang)->put('/profile', [
+            'name' => 'Petugas Sensus Updated',
+        ]);
+        $response->assertRedirect('/profile');
+        $response->assertSessionHas('success');
+
+        $this->assertEquals('Petugas Sensus Updated', $this->pendatang->fresh()->name);
+        $this->assertStringStartsWith('data:image/svg+xml;utf8,', $this->pendatang->fresh()->avatar_url);
     }
 }
 
